@@ -1,5 +1,31 @@
 # The Cooper's Yard — devlog
 
+## v0.3.0 — M3: the full twelve orders (2026-12-24)
+
+- Orders VII–XII join the board: VII The Harvest Vat (par 14),
+  VIII The Smuggler's Cask (par 16), IX The Night Watch (par 15),
+  X The Admiral's Pipe (par 17), XI The Guild's Commission
+  (par 18), XII The Cooper's Crown (par 18 — no stave on the rack
+  fits the card as it stands; every kept stave takes the steam).
+  Sawtooth pars 8/10/13/11/14/16/14/16/15/17/18/18, designed by
+  solver search and BFS-certified in the bot harness; seeded
+  random bots clear 0.00%; one-strategy bots fail; the greedy
+  fit-or-steam bot cannot reach par on any of V–XII.
+- The depth systems stay sealed until M4, but VII/VIII/IX now
+  foreshadow width, grain and hoop tension in their hints, and
+  the new racks are seeded for them: on each order's par line the
+  fitted widths already sum to the ring and the grains already
+  alternate.
+- The yard relights through the night: lantern light, deep dusk,
+  the steam-box fire, moonlight, the coldest hour, then first
+  light for the Crown. The order board is rebuilt as a
+  four-column chalk grid so all twelve cards fit without
+  scrolling at 720p, ultrawide and portrait (asserted in the
+  render check).
+- Fixed: the lantern/fire flicker loop was overwriting the
+  per-order relight intensities every frame; it now flickers
+  around the order's own lamp and fire levels.
+
 ## v0.2.0 — M2: six orders, dusk relight (2026-12-24)
 
 - Orders IV–VI join the board: IV The Perry Cask (par 11, a rest beat
