@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Cooper's Yard</title>
+<meta name="description" content="A 3D barrel-making puzzle. Fit oak staves to the order card, steam the bow, mind the rack, then drive the hoop.">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="style.css?v=0.1.0">
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<div id="hud" class="hidden">
+  <section id="order-card" aria-label="Order card">
+    <div class="card-head">
+      <h1 id="order-name">The Rain Barrel</h1>
+      <div id="moves-box" aria-label="Moves">
+        <span id="moves-count">0</span>
+        <span id="moves-sub">par 8 · of 13</span>
+      </div>
+    </div>
+    <p id="order-sub">The Open Yard · Order I</p>
+    <div id="ring-diagram" aria-label="Slot bows: card target and fitted stave"></div>
+    <p id="hint"></p>
+    <div id="rule-chips">
+      <span class="chip sealed" title="Sealed until Order VII">Width · ?</span>
+      <span class="chip sealed" title="Sealed until Order VIII">Grain · ?</span>
+      <span class="chip sealed" title="Sealed until Order IX">Hoop tension · ?</span>
+    </div>
+    <p id="readout" role="status">The former waits. Fit the front stave.</p>
+  </section>
+
+  <section id="rack-card" aria-label="Stave rack">
+    <h2>On the rack</h2>
+    <div id="front-stave"></div>
+    <div id="next-staves"></div>
+  </section>
+
+  <div id="banner" class="hidden" role="status"></div>
+
+  <nav id="controls" aria-label="Cooper's tools">
+    <button id="steam-btn" class="oak-btn"><span>Steam</span><kbd>S</kbd></button>
+    <button id="discard-btn" class="oak-btn"><span>Discard</span><kbd>X</kbd></button>
+    <button id="pull-btn" class="oak-btn"><span>Pull stave</span><kbd>⌫</kbd></button>
+    <button id="hoop-btn" class="iron-btn"><span>Hoop it</span><kbd>Enter</kbd></button>
+    <button id="restart-btn" class="round-btn" title="Start the order again (R)" aria-label="Restart order">R</button>
+    <button id="pause-btn" class="round-btn" title="Pause (P)" aria-label="Pause">II</button>
+    <button id="mute-btn" class="round-btn" title="Mute (M)" aria-label="Mute">Snd</button>
+    <button id="menu-btn" class="round-btn" title="Order board (Esc)" aria-label="Menu">≡</button>
+  </nav>
+</div>
+
+<div id="menu" class="overlay">
+  <section class="board">
+    <div class="board-rule"><span class="diamond"></span></div>
+    <h1 class="title">The Cooper's<br>Yard</h1>
+    <p class="tagline">Six staves make a barrel. Fit them to the chalk card,<br>
+    steam the bow where the oak falls short — then drive the hoop.</p>
+    <button id="play-btn" class="iron-btn big"><span>Take up the tools</span></button>
+    <div id="order-cards"></div>
+    <div id="menu-chips">
+      <span class="chip sealed">Width · Order VII</span>
+      <span class="chip sealed">Grain · Order VIII</span>
+      <span class="chip sealed">Hoop tension · Order IX</span>
+    </div>
+    <div class="board-foot">
+      <button id="how-btn" class="ghost-btn">How to cooper</button>
+      <button id="settings-btn" class="ghost-btn">Settings</button>
+    </div>
+  </section>
+</div>
+
+<div id="how" class="overlay hidden">
+  <section class="board small">
+    <h2>How to cooper</h2>
+    <p>The chalk card shows the <strong>bow</strong> — the belly curve, one to
+    three — each of the six slots wants. Staves come off the rack one at a
+    time; the next few are chalked beside the former.</p>
+    <p>Click a slot to <strong>fit</strong> the front stave. <strong>Steam</strong>
+    swells it one bow, once only. <strong>Discard</strong> sends it to the
+    offcut pile. Click a fitted stave to <strong>pull</strong> it out again.
+    Every action costs a move; when all six bows match the card,
+    <strong>hoop it</strong>. Rank is graded against par.</p>
+    <p>Arrow keys choose a slot, <strong>Space</strong> fits, <strong>S</strong>
+    steams, <strong>X</strong> discards, <strong>⌫</strong> pulls,
+    <strong>Enter</strong> hoops, <strong>Q/E</strong> turn the former,
+    <strong>R</strong> starts again free, <strong>P</strong> pauses,
+    <strong>M</strong> mutes. Every refusal is named and free.</p>
+    <p>Deeper orders bind more of the craft: <strong>width</strong> (VII),
+    <strong>grain</strong> (VIII) and <strong>hoop tension</strong> (IX) wait
+    sealed on the board. Width and grain are already chalked on every stave.</p>
+    <button class="iron-btn close-btn" data-close="how"><span>Back to the yard</span></button>
+  </section>
+</div>
+
+<div id="settings" class="overlay hidden">
+  <section class="board small">
+    <h2>Settings</h2>
+    <label class="setting">Sound <input type="checkbox" id="set-sound" checked></label>
+    <label class="setting">Volume <input type="range" id="set-volume" min="0" max="100" value="80"></label>
+    <label class="setting">Reduce shake <input type="checkbox" id="set-shake"></label>
+    <label class="setting">Reduce flashing <input type="checkbox" id="set-flash"></label>
+    <button class="iron-btn close-btn" data-close="settings"><span>Back to the yard</span></button>
+  </section>
+</div>
+
+<div id="pause" class="overlay hidden">
+  <section class="board small">
+    <h2>The yard rests</h2>
+    <p>Paused. The steam settles over the racks.</p>
+    <button id="resume-btn" class="iron-btn"><span>Resume coopering</span></button>
+    <button id="pause-menu-btn" class="ghost-btn">Order board</button>
+  </section>
+</div>
+
+<div id="win" class="overlay hidden">
+  <section class="board small">
+    <div id="win-stamp">S</div>
+    <h2 id="win-title">The hoop holds</h2>
+    <p id="win-line"></p>
+    <button id="next-btn" class="iron-btn"><span>Next order</span></button>
+    <button id="win-menu-btn" class="ghost-btn">Order board</button>
+  </section>
+</div>
+
+<div id="lost" class="overlay hidden">
+  <section class="board small">
+    <h2 id="lost-title">The light is gone</h2>
+    <p id="lost-line"></p>
+    <button id="retry-btn" class="iron-btn"><span>Start the order again</span></button>
+    <button id="lost-menu-btn" class="ghost-btn">Order board</button>
+  </section>
+</div>
+
+<script type="module" src="game.js?v=0.1.0"></script>
+</body>
+</html>

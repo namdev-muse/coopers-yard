@@ -1,0 +1,20 @@
+{
+  "name": "coopers-yard",
+  "version": "0.1.0",
+  "description": "The Cooper's Yard — a 3D barrel-making puzzle. Fit oak staves to the order card, steam the bow, mind the rack, then drive the hoop.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "serve": "python3 -m http.server 8983",
+    "smoke": "node tests/smoke.js",
+    "bot": "node tests/bot.js",
+    "render-check": "node tests/render-check.js",
+    "screenshots": "node tests/screenshots.js",
+    "tail-check": "node tests/tail-check.js",
+    "test": "node tests/smoke.js && node tests/bot.js && node tests/tail-check.js"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.49.0"
+  }
+}
