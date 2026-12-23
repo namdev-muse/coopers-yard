@@ -1,4 +1,4 @@
-// The Cooper's Yard v0.3.0 — smoke tests for the pure sim:
+// The Cooper's Yard v0.4.0 — smoke tests for the pure sim:
 // actions, named free denials, steam-once, pull, hoop verdicts,
 // ranks, budget/rack losses, immutability.
 import {
@@ -12,8 +12,8 @@ function check(name, cond, extra) {
   else { failed++; console.error('  FAIL ' + name + (extra !== undefined ? ' — ' + extra : '')); }
 }
 
-check('version 0.3.0', VERSION === '0.3.0', VERSION);
-check('twelve orders at M3', LEVELS.length === 12);
+check('version 0.4.0', VERSION === '0.4.0', VERSION);
+check('twelve orders at M4', LEVELS.length === 12);
 check('pars sawtooth 8/10/13/11/14/16/14/16/15/17/18/18',
   JSON.stringify(LEVELS.map((l) => l.par)) ===
     '[8,10,13,11,14,16,14,16,15,17,18,18]');
@@ -125,7 +125,27 @@ check('rank S at par, A within par+3, B beyond',
   rankFor(LEVELS[0], 8) === 'S' && rankFor(LEVELS[0], 11) === 'A' &&
   rankFor(LEVELS[0], 12) === 'B');
 
-// Sealed-rule primitives behave (full ablation in bot.js).
+// Depth rules are bound per order from VII (full ablation in bot.js).
+check('order VII binds width only',
+  JSON.stringify(LEVELS[6].rules) === '{"width":12}');
+check('order VIII binds grain only',
+  JSON.stringify(LEVELS[7].rules) === '{"grain":true}');
+check('order IX binds hoop tension only',
+  JSON.stringify(LEVELS[8].rules) === '{"hoopTension":true}');
+check('orders X-XII bind all three',
+  LEVELS.slice(9).every((l) => l.rules.width === 12 && l.rules.grain && l.rules.hoopTension));
+check('orders I-VI unruled', LEVELS.slice(0, 6).every((l) => !l.rules));
+// Hoop denial names the width sum on VII when bows match but sum is off.
+{
+  const probeW = createState(7);
+  probeW.slots = LEVELS[6].target.map((bow) =>
+    ({ bow, width: 3, grain: 'L', steamed: false }));
+  probeW.front = null;
+  const resW = applyAction(probeW, { type: 'hoop' });
+  check('width denial names the sum, free',
+    !resW.ok && /widths sum to 18, the ring wants 12/.test(resW.denial), resW.denial);
+}
+// Rule primitives behave.
 const probe = createState(1);
 probe.slots[0] = { bow: 3, width: 2, grain: 'L', steamed: false };
 probe.slots[2] = { bow: 3, width: 2, grain: 'L', steamed: false };

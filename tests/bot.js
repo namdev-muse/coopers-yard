@@ -1,8 +1,8 @@
-// The Cooper's Yard v0.3.0 — bot harness: BFS solver certifies
+// The Cooper's Yard v0.4.0 — bot harness: BFS solver certifies
 // par for every order, the solver path replays through the real
 // sim, seeded random bots and one-strategy bots must fail, and
-// the sealed depth rules (width / grain / hoop tension) are
-// ablation-tested so they provably bind when M4 unseals them.
+// the depth rules (width / grain / hoop tension, unsealed at M4)
+// are ablation-tested: ignoring them must cost moves.
 import {
   LEVELS, createState, applyAction, legalActions, hoopCheck,
 } from '../physics.js';
@@ -13,53 +13,81 @@ function check(name, cond, extra) {
   else { failed++; console.error('  FAIL ' + name + (extra !== undefined ? ' — ' + extra : '')); }
 }
 
-// BFS over the projected state (queue position, front bow/steam,
-// slot bows). Width/grain do not bind on M1 orders, so the
-// projection is exact; the winning path is then replayed through
-// applyAction to prove it against the full sim.
-function solve(level) {
-  const start = {
-    qi: 0, front: level.queue[0].bow, steamed: false,
-    slots: [0, 0, 0, 0, 0, 0], moves: 0, path: [],
-  };
-  const key = (s) => [s.qi, s.front, s.steamed ? 1 : 0, ...s.slots].join(',');
+// Solver over (queue position, filled mask, fitted width sum,
+// fitted grain bits, front steamed). Width/grain identity is
+// tracked, not just bow projection. Exact for par: optimal play
+// never pulls (place+pull = discard plus a wasted move, stave
+// spent either way) and never fits a bow the slot does not need
+// (it would have to be pulled before the hoop), so placements in
+// an optimal line always match the needed fitted bow — card bow,
+// plus one proud at the seam under hoop tension. The winning
+// path is replayed through applyAction against the full sim.
+function neededBow(level, i, rules) {
+  return level.target[i] +
+    (rules.hoopTension && (i === 0 || i === 5) ? 1 : 0);
+}
+function solve(level, ignoreRules = false) {
+  const rules = ignoreRules ? {} : (level.rules || {});
+  const need = level.target.map((_, i) => neededBow(level, i, rules));
+  const start = { qi: 0, mask: 0, wsum: 0, grain: 0, steamed: false,
+    moves: 0, parent: null, action: null };
+  const key = (s) => [s.qi, s.mask, s.wsum, s.grain, s.steamed ? 1 : 0].join(',');
   const seen = new Set([key(start)]);
   let frontier = [start];
+  const pathOf = (s) => {
+    const p = [];
+    for (let x = s; x && x.action; x = x.parent) p.unshift(x.action);
+    return p;
+  };
   while (frontier.length) {
     const next = [];
     for (const s of frontier) {
-      if (s.slots.every((v, i) => v === level.target[i])) {
-        return { par: s.moves + 1, path: [...s.path, { type: 'hoop' }] };
-      }
-      const acts = [];
-      if (s.qi < level.queue.length) {
-        const advance = (slots) => ({
-          qi: s.qi + 1,
-          front: s.qi + 1 < level.queue.length ? level.queue[s.qi + 1].bow : 0,
-          steamed: false, slots,
-        });
-        for (let i = 0; i < 6; i++) {
-          if (!s.slots[i]) {
-            acts.push([{ type: 'place', slot: i },
-              advance(s.slots.map((v, j) => (j === i ? s.front : v)))]);
+      if (s.mask === 63 && (!rules.width || s.wsum === rules.width)) {
+        let ok = true;
+        if (rules.grain) {
+          for (let i = 0; i < 6; i++) {
+            if (((s.grain >> i) & 1) === ((s.grain >> ((i + 1) % 6)) & 1)) ok = false;
           }
         }
-        acts.push([{ type: 'discard' }, advance(s.slots)]);
-        if (!s.steamed && s.front < 3) {
-          acts.push([{ type: 'steam' },
-            { qi: s.qi, front: s.front + 1, steamed: true, slots: s.slots }]);
-        }
+        if (ok) return { par: s.moves + 1, path: [...pathOf(s), { type: 'hoop' }] };
       }
+      if (s.qi >= level.queue.length) continue;
+      const q = level.queue[s.qi];
+      const frontBow = q.bow + (s.steamed ? 1 : 0);
+      const acts = [];
       for (let i = 0; i < 6; i++) {
-        if (s.slots[i]) {
-          acts.push([{ type: 'pull', slot: i },
-            { qi: s.qi, front: s.front, steamed: s.steamed,
-              slots: s.slots.map((v, j) => (j === i ? 0 : v)) }]);
+        if ((s.mask >> i) & 1 || frontBow !== need[i]) continue;
+        if (rules.grain) {
+          const g = q.grain === 'R' ? 1 : 0;
+          const L = (i + 5) % 6, R = (i + 1) % 6;
+          if (((s.mask >> L) & 1) && ((s.grain >> L) & 1) === g) continue;
+          if (((s.mask >> R) & 1) && ((s.grain >> R) & 1) === g) continue;
         }
+        if (rules.width) {
+          const sum = s.wsum + q.width;
+          const filled = s.mask.toString(2).split('1').length - 1;
+          const rem = 6 - filled - 1;
+          if (sum + rem > rules.width || sum + rem * 3 < rules.width) continue;
+        }
+        acts.push([{ type: 'place', slot: i }, {
+          qi: s.qi + 1, mask: s.mask | (1 << i), wsum: s.wsum + q.width,
+          grain: q.grain === 'R' ? s.grain | (1 << i) : s.grain & ~(1 << i),
+          steamed: false,
+        }]);
+      }
+      acts.push([{ type: 'discard' }, {
+        qi: s.qi + 1, mask: s.mask, wsum: s.wsum, grain: s.grain, steamed: false,
+      }]);
+      if (!s.steamed && frontBow < 3 &&
+          need.some((nb, i) => !((s.mask >> i) & 1) && nb === frontBow + 1)) {
+        acts.push([{ type: 'steam' }, {
+          qi: s.qi, mask: s.mask, wsum: s.wsum, grain: s.grain, steamed: true,
+        }]);
       }
       for (const [action, ns] of acts) {
         ns.moves = s.moves + 1;
-        ns.path = [...s.path, action];
+        ns.parent = s;
+        ns.action = action;
         if (ns.moves > level.budget) continue;
         const k = key(ns);
         if (!seen.has(k)) { seen.add(k); next.push(ns); }
@@ -119,7 +147,8 @@ function runBot(level, choose) {
 }
 
 const matchingSlot = (state, level, bow) =>
-  state.slots.findIndex((s, i) => !s && level.target[i] === bow);
+  state.slots.findIndex((s, i) => !s &&
+    neededBow(level, i, level.rules || {}) === bow);
 
 const bots = {
   // Always fits the front stave into the first empty slot.
@@ -213,7 +242,29 @@ for (const level of LEVELS) {
   }
 }
 
-// --- Sealed depth rules bind (ablation) ---
+// --- Depth rules bind (ablation, M4) ---
+// Solving VII-XII with the rules stripped must be strictly
+// cheaper: the rules cost real moves, they are not decoration.
+// The greedy bot above already ignores width/grain identity and
+// cannot reach par on VII-XII.
+for (const level of LEVELS.slice(6)) {
+  const stripped = solve(level, true);
+  check(`order ${level.n} rules bind: bow-only par ${stripped && stripped.par} < par ${level.par}`,
+    !!stripped && stripped.par < level.par,
+    stripped && String(stripped.par));
+}
+// Rule placement per order: VII width, VIII grain, IX tension,
+// X-XII all three; I-VI unruled.
+{
+  const shape = LEVELS.map((l) => {
+    const r = l.rules || {};
+    return [r.width ? 'W' : '-', r.grain ? 'G' : '-', r.hoopTension ? 'T' : '-'].join('');
+  }).join(' ');
+  check('rule shapes I-XII', shape ===
+    '--- --- --- --- --- --- W-- -G- --T WGT WGT WGT', shape);
+}
+
+// --- Depth-rule primitives (ablation) ---
 // Build a barrel that matches order I's card exactly, then show
 // each rule, switched on alone, refuses it for its own reason —
 // and that fitting for the rule makes it hold again.

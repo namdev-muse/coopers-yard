@@ -1,4 +1,4 @@
-// The Cooper's Yard v0.3.0 — headless render check: menu over the
+// The Cooper's Yard v0.4.0 — headless render check: menu over the
 // live yard (twelve order cards, no scroll at any size), keyboard
 // playthrough of order I at par, named denials, order III mid-play,
 // order XII solver line, settings wiring, size sweep
@@ -23,7 +23,7 @@ const state = () => page.evaluate(() => window.__cooper.state());
 try {
   await game.goto('?unlock=1');
   let s = await state();
-  check('hook reports version 0.3.0', s.version === '0.3.0', s.version);
+  check('hook reports version 0.4.0', s.version === '0.4.0', s.version);
   check('menu first', s.screen === 'menu', s.screen);
   check('menu title visible', await page.locator('.title').isVisible());
   check('twelve order cards', await page.locator('.order-card').count() === 12);
@@ -40,7 +40,7 @@ try {
   });
   check('menu board fits twelve cards no-scroll at 1280x720',
     !boardFit.scrolls && boardFit.cardsOut === 0, JSON.stringify(boardFit));
-  check('sealed rule chips on menu', await page.locator('#menu-chips .chip.sealed').count() === 3);
+  check('bound rule chips on menu', await page.locator('#menu-chips .chip.bound').count() === 3);
   await page.waitForTimeout(700);
   await shotCheck(game, path.join(SHOTS, 'menu-1280x720.png'));
 
@@ -126,22 +126,41 @@ try {
   await page.waitForTimeout(250);
   check('resume hides pause', !(await page.locator('#pause').isVisible()));
 
-  // Order XII (the crown: every kept stave takes the steam) full
-  // solver line via the hook to par 18, rank S, first-light relight.
+  // Order VII: width chip bound alone, grain/tension still sealed.
+  await game.goto('?level=7&unlock=1');
+  await page.waitForTimeout(500);
+  s = await state();
+  check('order VII binds width only',
+    s.rules.width === 12 && !s.rules.grain && !s.rules.hoopTension, JSON.stringify(s.rules));
+  check('order VII one bound chip, two sealed',
+    await page.locator('#rule-chips .chip.bound').count() === 1 &&
+    await page.locator('#rule-chips .chip.sealed').count() === 2);
+  check('order VII width chip chalks live sum',
+    /Width 0\/12/.test(await page.locator('#rule-chips').innerText()));
+  await shotCheck(game, path.join(SHOTS, 'order7-1280x720.png'));
+
+  // Order XII (the Crown: width+grain+tension) full solver line
+  // via the hook to par 18, rank S, first-light relight.
   await game.goto('?level=12&unlock=1');
   await page.waitForTimeout(500);
   s = await state();
-  check('order XII starts, par 18', s.level === 12 && s.par === 18, JSON.stringify(s));
+  check('order XII starts, par 18, all rules bound',
+    s.level === 12 && s.par === 18 && s.rules.width === 12 &&
+    s.rules.grain && s.rules.hoopTension, JSON.stringify(s));
+  check('order XII three bound chips',
+    await page.locator('#rule-chips .chip.bound').count() === 3);
   await shotCheck(game, path.join(SHOTS, 'order12-1280x720.png'));
   const line12 = [
-    { type: 'steam' }, { type: 'place', slot: 0 },
     { type: 'discard' }, { type: 'discard' },
-    { type: 'steam' }, { type: 'place', slot: 2 },
-    { type: 'discard' }, { type: 'discard' }, { type: 'discard' },
-    { type: 'steam' }, { type: 'place', slot: 3 },
-    { type: 'steam' }, { type: 'place', slot: 4 },
-    { type: 'steam' }, { type: 'place', slot: 1 },
     { type: 'steam' }, { type: 'place', slot: 5 },
+    { type: 'discard' },
+    { type: 'steam' }, { type: 'place', slot: 2 },
+    { type: 'discard' },
+    { type: 'steam' }, { type: 'place', slot: 1 },
+    { type: 'steam' }, { type: 'place', slot: 3 },
+    { type: 'discard' },
+    { type: 'steam' }, { type: 'place', slot: 0 },
+    { type: 'steam' }, { type: 'place', slot: 4 },
     { type: 'hoop' },
   ];
   for (const a of line12) {
