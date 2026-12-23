@@ -32,7 +32,7 @@ free, **Q/E** turn the former, **P** pauses, **M** mutes.
 
 ![Order XII, The Cooper's Crown, at first light](docs/screenshots/order12-1280x720.png)
 
-## Orders (v0.3.0)
+## Orders (v0.5.0)
 
 | Order | Name | Par | Budget | Teaches |
 |---|---|---|---|---|
@@ -77,8 +77,15 @@ finished-barrel stack grows with every rank.
 - `physics.js` is a pure deterministic sim (no DOM, no randomness);
   `game.js` is scene, UI, Web Audio sound and input.
 - Tests: `npm test` (smoke + bot + tail-check), `npm run render-check`
-  (headless Chromium: menu, keyboard playthrough, size sweep,
+  (headless Chromium: menu, keyboard playthrough, hoop motion
+  sequence, fail state, fps/draw-call evidence, size sweep,
   screenshots).
+- v0.5.0 is the presentation pass: chalk-guide ghost staves, a
+  brick steam box with a living firebox, dressed shed (lit window,
+  shelf jugs, hanging hoops, ladder, hills and tree line), bench
+  tools, dust motes, shock-ring/marker-pop feedback, a ring
+  diagram with a chalk hoop and seam diamond, and win/lost boards
+  that dock right so the hooped barrel stays in frame.
 
 ## License
 

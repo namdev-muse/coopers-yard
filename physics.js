@@ -1,7 +1,7 @@
-// The Cooper's Yard v0.4.0 — pure deterministic sim.
+// The Cooper's Yard v0.5.0 — pure deterministic sim.
 // No DOM, no randomness: stave fitting, steam, hoop verdicts and
 // ranks live here; the browser only animates them.
-export const VERSION = '0.4.0';
+export const VERSION = '0.5.0';
 
 // A barrel former has six stave slots in a ring. The order card
 // shows the target bow (belly curvature 1-3) for each slot.
