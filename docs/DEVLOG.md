@@ -1,5 +1,34 @@
 # The Cooper's Yard — devlog
 
+## v0.4.0 — M4: the depth systems unseal (2026-12-24)
+
+- Width, grain and hoop tension now bind, taught one at a time:
+  VII The Harvest Vat binds **width** (fitted widths sum to the
+  ring, 12), VIII The Smuggler's Cask binds **grain** (neighbours
+  alternate ↙/↘ or it leaks), IX The Night Watch binds **hoop
+  tension** (the hoop squeezes seam slots one and six, so they
+  are fitted one bow proud of the card). X–XII bind all three
+  together; the systems interact — width constrains which
+  staves coexist, grain their order, tension fights the card.
+- VII–XII retuned by solver search (the old seam targets made
+  tension impossible: a card 3 at the seam would need a fitted
+  4). New targets/racks keep the sawtooth pars
+  14/16/15/17/18/18. The bot solver now tracks width/grain
+  identity (queue position, filled mask, width sum, grain bits),
+  not just bow projection; pars replay through the real sim,
+  random bots clear 0.00%, one-strategy bots fail, and the
+  identity-blind greedy bot cannot reach par on V–XII.
+- Ablation: solving VII–XII with the rules stripped is strictly
+  cheaper (bow-only 11/14/12/14/13/13 vs par 14/16/15/17/18/18),
+  so each rule costs real moves. Hoop refusals name the broken
+  rule (width sum, leaking grain seams, off-card bows).
+- The order card's rule chips are live: bound rules chalk the
+  running width sum, grain leaks and seam-proud count (brass
+  when satisfied, ember when broken); untaught rules stay sealed,
+  taught-but-resting rules say so. Ring chips show each fitted
+  stave's width and grain; the rack preview chalks width/grain
+  for the next three staves; seam ghosts show the proud bow.
+
 ## v0.3.0 — M3: the full twelve orders (2026-12-24)
 
 - Orders VII–XII join the board: VII The Harvest Vat (par 14),
