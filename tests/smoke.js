@@ -1,4 +1,4 @@
-// The Cooper's Yard v0.4.0 — smoke tests for the pure sim:
+// The Cooper's Yard v0.5.0 — smoke tests for the pure sim:
 // actions, named free denials, steam-once, pull, hoop verdicts,
 // ranks, budget/rack losses, immutability.
 import {
@@ -12,7 +12,7 @@ function check(name, cond, extra) {
   else { failed++; console.error('  FAIL ' + name + (extra !== undefined ? ' — ' + extra : '')); }
 }
 
-check('version 0.4.0', VERSION === '0.4.0', VERSION);
+check('version 0.5.0', VERSION === '0.5.0', VERSION);
 check('twelve orders at M4', LEVELS.length === 12);
 check('pars sawtooth 8/10/13/11/14/16/14/16/15/17/18/18',
   JSON.stringify(LEVELS.map((l) => l.par)) ===

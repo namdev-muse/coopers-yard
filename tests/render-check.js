@@ -1,4 +1,4 @@
-// The Cooper's Yard v0.4.0 — headless render check: menu over the
+// The Cooper's Yard v0.5.0 — headless render check: menu over the
 // live yard (twelve order cards, no scroll at any size), keyboard
 // playthrough of order I at par, named denials, order III mid-play,
 // order XII solver line, settings wiring, size sweep
@@ -23,7 +23,7 @@ const state = () => page.evaluate(() => window.__cooper.state());
 try {
   await game.goto('?unlock=1');
   let s = await state();
-  check('hook reports version 0.4.0', s.version === '0.4.0', s.version);
+  check('hook reports version 0.5.0', s.version === '0.5.0', s.version);
   check('menu first', s.screen === 'menu', s.screen);
   check('menu title visible', await page.locator('.title').isVisible());
   check('twelve order cards', await page.locator('.order-card').count() === 12);
@@ -67,7 +67,15 @@ try {
   s = await state();
   check('all six slots fitted true to the card', s.hoopable && s.moves === 7, JSON.stringify(s));
   await shotCheck(game, path.join(SHOTS, 'order1-fitted-1280x720.png'));
+  // Motion sequence: the driven hoop, anticipation -> impact ->
+  // aftermath, captured unpaused (a still cannot prove timing).
   await page.keyboard.press('Enter');
+  await page.waitForTimeout(130);
+  await shotCheck(game, path.join(SHOTS, 'motion-hoop-1-1280x720.png'));
+  await page.waitForTimeout(220);
+  await shotCheck(game, path.join(SHOTS, 'motion-hoop-2-1280x720.png'));
+  await page.waitForTimeout(320);
+  await shotCheck(game, path.join(SHOTS, 'motion-hoop-3-1280x720.png'));
   await page.waitForFunction(() => window.__cooper.state().screen === 'win', null, { timeout: 15000 });
   await page.waitForTimeout(400);
   s = await state();
@@ -172,6 +180,35 @@ try {
   check('order XII hooped at par 18, rank S',
     s.moves === 18 && s.rank === 'S', JSON.stringify(s));
   await shotCheck(game, path.join(SHOTS, 'order12-win-1280x720.png'));
+
+  // Fail state evidence: burn the rack on order I, lost board
+  // docks right, then R recovers instantly.
+  await game.goto('?level=1&unlock=1');
+  await page.waitForTimeout(400);
+  for (let i = 0; i < 22; i++) {
+    const st = await state();
+    if (st.status !== 'playing') break;
+    await page.evaluate(() => window.__cooper.act({ type: 'discard' }));
+    await page.waitForTimeout(60);
+  }
+  await page.waitForFunction(() => window.__cooper.state().screen === 'lost', null, { timeout: 15000 });
+  s = await state();
+  check('fail state reached by burning the rack', s.screen === 'lost' && s.status === 'lost',
+    JSON.stringify(s));
+  await shotCheck(game, path.join(SHOTS, 'lost-1280x720.png'));
+  await page.keyboard.press('r');
+  await page.waitForTimeout(300);
+  s = await state();
+  check('R recovers from the fail state free', s.screen === 'play' && s.moves === 0,
+    JSON.stringify(s));
+
+  // Performance evidence: rolling fps + renderer load, headless
+  // swiftshader numbers (a real GPU runs far hotter).
+  await page.waitForTimeout(1200);
+  s = await state();
+  check(`performance evidence fps=${s.fps} drawCalls=${s.drawCalls} triangles=${s.triangles}`,
+    s.fps >= 8 && s.drawCalls > 0 && s.drawCalls < 450 && s.triangles > 0,
+    JSON.stringify({ fps: s.fps, drawCalls: s.drawCalls, triangles: s.triangles }));
 
   check('no console errors (1280x720)', game.errors.length === 0, game.errors.join(' | '));
 } finally {
