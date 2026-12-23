@@ -1,4 +1,4 @@
-// The Cooper's Yard v0.1.0 — headless render check: menu over the
+// The Cooper's Yard v0.2.0 — headless render check: menu over the
 // live yard, keyboard playthrough of order I at par, named
 // denials, order III mid-play, settings wiring, size sweep
 // (1280x720 / 2560x1080 / 1080x2340) with screenshots for the eye.
@@ -22,10 +22,10 @@ const state = () => page.evaluate(() => window.__cooper.state());
 try {
   await game.goto('?unlock=1');
   let s = await state();
-  check('hook reports version 0.1.0', s.version === '0.1.0', s.version);
+  check('hook reports version 0.2.0', s.version === '0.2.0', s.version);
   check('menu first', s.screen === 'menu', s.screen);
   check('menu title visible', await page.locator('.title').isVisible());
-  check('three order cards', await page.locator('.order-card').count() === 3);
+  check('six order cards', await page.locator('.order-card').count() === 6);
   check('sealed rule chips on menu', await page.locator('#menu-chips .chip.sealed').count() === 3);
   await page.waitForTimeout(700);
   await shotCheck(game, path.join(SHOTS, 'menu-1280x720.png'));
@@ -59,6 +59,8 @@ try {
   s = await state();
   check('order I hooped at par 8, rank S, win screen',
     s.screen === 'win' && s.moves === 8 && s.rank === 'S', JSON.stringify(s));
+  check('finished stack grew with the rank (2 + 1 ranked = 3)',
+    s.finishedBarrels === 3, String(s.finishedBarrels));
   await shotCheck(game, path.join(SHOTS, 'win-1280x720.png'));
 
   // Next order: steam denial path + steam works.
@@ -109,6 +111,34 @@ try {
   await page.locator('#resume-btn').click();
   await page.waitForTimeout(250);
   check('resume hides pause', !(await page.locator('#pause').isVisible()));
+
+  // Order VI (hardest new order) full solver line via the hook:
+  // steam/place/discard planning to par 16, rank S, dusk relight.
+  await game.goto('?level=6&unlock=1');
+  await page.waitForTimeout(500);
+  s = await state();
+  check('order VI starts, par 16', s.level === 6 && s.par === 16, JSON.stringify(s));
+  await shotCheck(game, path.join(SHOTS, 'order6-1280x720.png'));
+  const line6 = [
+    { type: 'steam' }, { type: 'place', slot: 1 },
+    { type: 'discard' }, { type: 'discard' },
+    { type: 'steam' }, { type: 'place', slot: 2 },
+    { type: 'discard' }, { type: 'discard' },
+    { type: 'steam' }, { type: 'place', slot: 4 },
+    { type: 'place', slot: 0 },
+    { type: 'steam' }, { type: 'place', slot: 3 },
+    { type: 'steam' }, { type: 'place', slot: 5 },
+    { type: 'hoop' },
+  ];
+  for (const a of line6) {
+    await page.evaluate((action) => window.__cooper.act(action), a);
+    await page.waitForTimeout(300);
+  }
+  await page.waitForFunction(() => window.__cooper.state().screen === 'win', null, { timeout: 15000 });
+  s = await state();
+  check('order VI hooped at par 16, rank S',
+    s.moves === 16 && s.rank === 'S', JSON.stringify(s));
+  await shotCheck(game, path.join(SHOTS, 'order6-win-1280x720.png'));
 
   check('no console errors (1280x720)', game.errors.length === 0, game.errors.join(' | '));
 } finally {

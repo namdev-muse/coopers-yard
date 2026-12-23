@@ -1,4 +1,4 @@
-// The Cooper's Yard v0.1.0 — bot harness: BFS solver certifies
+// The Cooper's Yard v0.2.0 — bot harness: BFS solver certifies
 // par for every order, the solver path replays through the real
 // sim, seeded random bots and one-strategy bots must fail, and
 // the sealed depth rules (width / grain / hoop tension) are
@@ -188,6 +188,30 @@ for (const level of LEVELS) {
 }
 console.log('  orders: ' + report.map((r) =>
   `#${r.n} par ${r.par} budget ${r.budget} random ${r.randomBotClearPct.toFixed(2)}%`).join(' · '));
+
+// Greedy-but-sensible bot: fit a match, else steam if the swelled
+// bow matches, else discard. It must not reach par on the late
+// orders — planning the rack has to beat greedy hands (M2 depth).
+function greedySteam(state, level) {
+  if (hoopCheck(state).ok) return { type: 'hoop' };
+  if (!state.front) return null;
+  const slot = matchingSlot(state, level, state.front.bow);
+  if (slot >= 0) return { type: 'place', slot };
+  if (!state.front.steamed && state.front.bow < 3 &&
+      matchingSlot(state, level, state.front.bow + 1) >= 0) {
+    return { type: 'steam' };
+  }
+  return { type: 'discard' };
+}
+for (const level of LEVELS) {
+  const end = runBot(level, greedySteam);
+  console.log(`  greedySteam order ${level.n}: ${end.status} in ${end.moves} (par ${level.par})`);
+  if (level.n >= 5) {
+    check(`order ${level.n} greedySteam cannot reach par`,
+      end.status !== 'won' || end.moves > level.par,
+      `${end.status} ${end.moves} vs par ${level.par}`);
+  }
+}
 
 // --- Sealed depth rules bind (ablation) ---
 // Build a barrel that matches order I's card exactly, then show
