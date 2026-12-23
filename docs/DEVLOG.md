@@ -1,5 +1,36 @@
 # The Cooper's Yard — devlog
 
+## v0.5.0 — M5: the yard at its best (2026-12-24)
+
+- Presentation max-out against the M3 baseline scorecard (1.9):
+  ghost staves are now dashed chalk guides, not glass; the steam
+  box is a brick firebox with an arched mouth, logs and animated
+  flame tongues under an iron-banded oak chest; rack staves are
+  smaller, fanned and staggered with a brass tally tag on the
+  front stave.
+- The shed works for a living: lit window with lamp and shelf
+  jars in the glass, clay pots on the sill, spare hoops and a
+  rope coil on the wall, a jug shelf, a ladder to a shingled
+  roof, hills and a tree line over the roofline. Bench-top
+  mallet, drawknife and chalk stub; leaning hoop, offcut crate,
+  water bucket; dust motes and a low sun glow; warm rim light.
+- Materials: finer oak grain with pores, knots and edge shading;
+  weathered plank with butt joints and nail heads; worn dirt
+  with straw flecks instead of spots; brick, shingle and
+  chalkboard procedural textures.
+- Feedback: shock rings on place/steam/hoop, slot-marker pops
+  when a stave sits true (and a cascade on the hoop), banner
+  pop, staggered order-card entrance, menu camera pull-back so
+  the live yard frames the board, chalk-smudge board texture
+  with a brass inner rule, oak-grain buttons, riveted iron.
+- HUD: the ring diagram is larger with a dashed chalk hoop and
+  a brass seam diamond; slot chips no longer crowd. Win/lost
+  boards dock right so the finished barrel is never covered.
+- Evidence: hoop motion sequence (anticipation/impact/aftermath),
+  fail-state capture with free R recovery, and fps/draw-call/
+  triangle counts asserted in render-check (shavings instanced
+  to hold the draw-call budget).
+
 ## v0.4.0 — M4: the depth systems unseal (2026-12-24)
 
 - Width, grain and hoop tension now bind, taught one at a time:
