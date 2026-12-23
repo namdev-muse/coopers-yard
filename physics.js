@@ -1,7 +1,7 @@
-// The Cooper's Yard v0.3.0 — pure deterministic sim.
+// The Cooper's Yard v0.4.0 — pure deterministic sim.
 // No DOM, no randomness: stave fitting, steam, hoop verdicts and
 // ranks live here; the browser only animates them.
-export const VERSION = '0.3.0';
+export const VERSION = '0.4.0';
 
 // A barrel former has six stave slots in a ring. The order card
 // shows the target bow (belly curvature 1-3) for each slot.
@@ -11,9 +11,9 @@ export const VERSION = '0.3.0';
 // placed stave back out. Every action costs one move. When all
 // six slots match the card, drive the hoop to finish.
 //
-// Depth systems are defined here from M1 and sealed in the UI
-// until M4 unseals them (taught on orders VII/VIII/IX, combined
-// X-XII). Stave data already carries width and grain:
+// Depth systems unsealed at M4: width taught on VII, grain on
+// VIII, hoop tension on IX, all three combined on X-XII. Each
+// order carries its own rules; stave data carries width+grain:
 //   width — placed widths must sum exactly to the ring
 //           circumference (level.rules.width).
 //   grain — neighbouring staves with the same grain direction
@@ -106,81 +106,79 @@ export const LEVELS = [
   },
   {
     n: 7, name: 'The Harvest Vat', yard: 'By Lantern Light',
-    target: [3, 2, 3, 3, 2, 3],
+    target: [3, 2, 3, 1, 2, 3],
     queue: [
-      S(2, 2, 'L'), S(1, 1, 'L'), S(1, 2, 'R'), S(2, 2, 'L'),
-      S(3, 2, 'R'), S(1, 2, 'R'), S(1, 2, 'L'), S(2, 2, 'R'),
-      S(1, 2, 'R'), S(1, 1, 'L'),
+      S(1, 2, 'L'), S(1, 2, 'R'), S(2, 3, 'L'), S(3, 3, 'R'),
+      S(1, 2, 'L'), S(2, 2, 'R'), S(2, 2, 'L'), S(1, 2, 'R'),
+      S(1, 1, 'L'),
     ],
-    par: 14, budget: 19,
-    hint: 'Width is chalked on every stave, and soon it will bind. Tonight, bows still rule the card.',
+    par: 14, budget: 19, rules: { width: 12 },
+    hint: 'Width binds now: fitted widths must sum to the ring, 12. A wide stave that fits the bow can still break the sum.',
     sky: [0x1f2f47, 0xc96a42], fog: 0x8f6248, sun: 0xff8a48, ground: 0x644832,
     sunAt: [2.5, 2.5], lamp: 34, sunI: 1.5, hemiI: 0.72,
   },
   {
     n: 8, name: "The Smuggler's Cask", yard: 'In the Deep Dusk',
-    target: [3, 2, 3, 3, 1, 3],
+    target: [1, 2, 3, 3, 3, 3],
     queue: [
-      S(1, 1, 'L'), S(2, 3, 'L'), S(1, 3, 'L'), S(2, 1, 'L'),
-      S(1, 1, 'L'), S(2, 2, 'R'), S(1, 3, 'L'), S(1, 2, 'R'),
-      S(1, 3, 'L'), S(2, 1, 'R'), S(1, 3, 'L'), S(1, 2, 'R'),
+      S(1, 2, 'L'), S(1, 1, 'L'), S(1, 3, 'R'), S(2, 2, 'L'),
+      S(1, 1, 'L'), S(2, 2, 'R'), S(2, 3, 'R'), S(2, 1, 'R'),
+      S(2, 2, 'R'), S(2, 3, 'R'), S(2, 2, 'L'),
     ],
-    par: 16, budget: 21,
-    hint: 'Grain runs ↙ or ↘ on every stave, and soon neighbours must differ. Tonight, plan the steam.',
+    par: 16, budget: 21, rules: { grain: true },
+    hint: 'Grain binds now: neighbours must run opposite ways, ↙ beside ↘, or the barrel leaks at the seam.',
     sky: [0x182740, 0xb85a3c], fog: 0x7d5540, sun: 0xff7f40, ground: 0x5c4230,
     sunAt: [2, 2], lamp: 38, sunI: 1.25, hemiI: 0.66,
   },
   {
     n: 9, name: 'The Night Watch', yard: 'By the Steam Box Fire',
-    target: [3, 1, 3, 3, 2, 2],
+    target: [2, 2, 3, 2, 3, 1],
     queue: [
-      S(2, 1, 'L'), S(2, 2, 'L'), S(1, 2, 'R'), S(1, 1, 'L'),
-      S(1, 2, 'R'), S(1, 3, 'R'), S(1, 2, 'L'), S(1, 3, 'R'),
-      S(2, 1, 'R'), S(1, 3, 'L'), S(2, 2, 'R'),
+      S(2, 2, 'L'), S(1, 1, 'R'), S(1, 3, 'L'), S(1, 2, 'R'),
+      S(2, 1, 'L'), S(1, 2, 'R'), S(1, 3, 'L'), S(2, 1, 'R'),
+      S(1, 2, 'L'),
     ],
-    par: 15, budget: 20,
-    hint: 'Soon the hoop will squeeze the seam bows. Tonight it still drives true — spend the rack wisely.',
+    par: 15, budget: 20, rules: { hoopTension: true },
+    hint: 'Hoop tension binds now: the hoop squeezes seam slots one and six, so fit them one bow proud of the card.',
     sky: [0x12203a, 0x9a5638], fog: 0x6e4c3a, sun: 0xff7438, ground: 0x54402e,
     sunAt: [1.5, 1.8], lamp: 42, sunI: 1.05, hemiI: 0.6,
   },
   {
     n: 10, name: "The Admiral's Pipe", yard: 'Under the Moon',
-    target: [3, 3, 3, 3, 3, 2],
+    target: [1, 2, 3, 3, 3, 2],
     queue: [
-      S(2, 2, 'L'), S(1, 2, 'R'), S(1, 1, 'L'), S(1, 2, 'R'),
-      S(2, 1, 'R'), S(2, 3, 'L'), S(1, 1, 'L'), S(3, 2, 'R'),
-      S(1, 3, 'L'), S(1, 3, 'R'), S(2, 1, 'L'), S(1, 2, 'R'),
-      S(2, 3, 'L'),
+      S(2, 2, 'R'), S(2, 3, 'L'), S(2, 3, 'L'), S(2, 2, 'R'),
+      S(2, 2, 'R'), S(3, 3, 'R'), S(2, 2, 'R'), S(2, 2, 'L'),
+      S(2, 2, 'L'), S(2, 3, 'L'), S(1, 1, 'R'),
     ],
-    par: 17, budget: 22,
-    hint: 'Five threes and a two, and the rack is mostly ones. Every discard is a stave the steam cannot save.',
+    par: 17, budget: 22, rules: { width: 12, grain: true, hoopTension: true },
+    hint: 'All three bind: widths sum to 12, grain alternates, seam bows sit proud. Plan the whole rack before fitting.',
     sky: [0x101e36, 0x8a5a44], fog: 0x655040, sun: 0xbdd0e8, ground: 0x4e3c2c,
     sunAt: [-4, 7], lamp: 44, sunI: 0.85, hemiI: 0.58,
   },
   {
     n: 11, name: "The Guild's Commission", yard: 'In the Coldest Hour',
-    target: [1, 2, 3, 3, 3, 3],
+    target: [1, 3, 1, 3, 2, 2],
     queue: [
-      S(1, 2, 'R'), S(2, 2, 'L'), S(2, 3, 'R'), S(1, 3, 'L'),
-      S(1, 2, 'R'), S(1, 1, 'L'), S(2, 1, 'L'), S(1, 3, 'L'),
-      S(1, 2, 'R'), S(1, 3, 'L'), S(1, 1, 'R'), S(2, 2, 'R'),
-      S(1, 2, 'R'), S(2, 1, 'L'),
+      S(1, 1, 'R'), S(2, 2, 'R'), S(1, 2, 'L'), S(1, 3, 'L'),
+      S(1, 2, 'L'), S(1, 1, 'R'), S(1, 3, 'R'), S(2, 2, 'R'),
+      S(1, 2, 'R'), S(2, 3, 'R'), S(2, 2, 'R'), S(1, 1, 'L'),
     ],
-    par: 18, budget: 23,
-    hint: 'The guild counts every move. The one and the two hide late in the rack — do not spend them early.',
+    par: 18, budget: 23, rules: { width: 12, grain: true, hoopTension: true },
+    hint: 'The guild counts every move, and all three rules bind. The low bows hide late — do not spend them early.',
     sky: [0x0e1a30, 0x7a5240], fog: 0x5c4638, sun: 0xaec6e2, ground: 0x483826,
     sunAt: [-5, 8], lamp: 46, sunI: 0.75, hemiI: 0.55,
   },
   {
     n: 12, name: "The Cooper's Crown", yard: 'At First Light',
-    target: [3, 2, 3, 3, 3, 3],
+    target: [1, 3, 3, 3, 2, 1],
     queue: [
-      S(2, 1, 'L'), S(1, 2, 'R'), S(1, 3, 'L'), S(2, 3, 'L'),
-      S(1, 1, 'L'), S(1, 2, 'R'), S(1, 3, 'L'), S(2, 1, 'R'),
-      S(2, 3, 'L'), S(1, 2, 'R'), S(2, 2, 'R'), S(1, 2, 'R'),
+      S(2, 2, 'R'), S(2, 3, 'L'), S(1, 1, 'R'), S(2, 2, 'R'),
+      S(2, 3, 'L'), S(2, 2, 'R'), S(2, 2, 'R'), S(2, 2, 'R'),
+      S(3, 3, 'R'), S(1, 2, 'L'), S(1, 2, 'L'),
     ],
-    par: 18, budget: 23,
-    hint: 'No stave on this rack fits the card as it stands. Every one you keep must take the steam.',
+    par: 18, budget: 23, rules: { width: 12, grain: true, hoopTension: true },
+    hint: 'The Crown: width, grain and tension together, and the seam bows must sit proud. Every stave is a decision.',
     sky: [0x2c4258, 0xe89a5e], fog: 0xa87a58, sun: 0xffb877, ground: 0x6e5138,
     sunAt: [-6, 4], lamp: 16, sunI: 1.7, hemiI: 0.78,
   },

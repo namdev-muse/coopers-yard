@@ -42,24 +42,34 @@ free, **Q/E** turn the former, **P** pauses, **M** mutes.
 | IV | The Perry Cask | 11 | 16 | steam now or wait |
 | V | The Brandy Pipe | 14 | 19 | steam-heavy rack, spend discards |
 | VI | The Cooper's Proof | 16 | 21 | plan the whole rack |
-| VII | The Harvest Vat | 14 | 19 | width chalked, soon to bind |
-| VIII | The Smuggler's Cask | 16 | 21 | grain chalked, soon to bind |
-| IX | The Night Watch | 15 | 20 | hoop tension foreshadowed |
-| X | The Admiral's Pipe | 17 | 22 | five threes, a rack of ones |
-| XI | The Guild's Commission | 18 | 23 | the low bows hide late |
-| XII | The Cooper's Crown | 18 | 23 | every kept stave takes the steam |
+| VII | The Harvest Vat | 14 | 19 | **width binds**: widths sum to 12 |
+| VIII | The Smuggler's Cask | 16 | 21 | **grain binds**: neighbours alternate |
+| IX | The Night Watch | 15 | 20 | **hoop tension binds**: seam bows proud |
+| X | The Admiral's Pipe | 17 | 22 | all three rules bind |
+| XI | The Guild's Commission | 18 | 23 | all three; low bows hide late |
+| XII | The Cooper's Crown | 18 | 23 | all three; the seam sits proud |
 
-Pars are certified by a BFS solver over the exact sim; seeded random
-bots clear 0.00% of orders, and one-strategy bots (always first empty
-slot, never steam, never discard) fail. Even a greedy bot that fits
-matches and steams when it helps cannot reach par on orders V–XII —
-the rack has to be planned. As the orders run, the yard relights
+From Order VII the craft deepens, one rule at a time: **width** —
+fitted stave widths must sum exactly to the ring (12); **grain** —
+neighbouring staves must run opposite ways (↙ beside ↘) or the
+barrel leaks; **hoop tension** — driving the hoop squeezes the two
+seam slots, so they must be fitted one bow proud of the card. From
+Order X all three bind together, and they interact: width decides
+which staves can coexist, grain decides their order around the
+ring, tension fights the card at the seam. The chips on the order
+card chalk the live width sum, grain leaks and seam state as you
+fit, and every hoop refusal names the rule that broke.
+
+Pars are certified by a solver over the exact sim that tracks
+width/grain identity; seeded random bots clear 0.00% of orders,
+one-strategy bots (always first empty slot, never steam, never
+discard) fail, and a greedy bot that fits bow matches but ignores
+width/grain identity cannot reach par on orders V–XII. Solving
+VII–XII with the depth rules stripped is strictly cheaper
+(bow-only pars 11/14/12/14/13/13 against 14/16/15/17/18/18) —
+the rules cost real moves. As the orders run, the yard relights
 through dusk and deep night to first light, and the
-finished-barrel stack grows with every rank. Deeper work is coming:
-deeper work binds **width** (stave widths must sum to the ring),
-**grain** (same-grain neighbours leak) and **hoop tension** (the hoop
-squeezes the seam bows) — width and grain are already chalked on every
-stave.
+finished-barrel stack grows with every rank.
 
 ## Tech
 

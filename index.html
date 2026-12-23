@@ -6,7 +6,7 @@
 <title>The Cooper's Yard</title>
 <meta name="description" content="A 3D barrel-making puzzle. Fit oak staves to the order card, steam the bow, mind the rack, then drive the hoop.">
 <link rel="icon" href="favicon.svg">
-<link rel="stylesheet" href="style.css?v=0.3.0">
+<link rel="stylesheet" href="style.css?v=0.4.0">
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
 </script>
@@ -27,9 +27,9 @@
     <div id="ring-diagram" aria-label="Slot bows: card target and fitted stave"></div>
     <p id="hint"></p>
     <div id="rule-chips">
-      <span class="chip sealed" title="Sealed until Order VII">Width · ?</span>
-      <span class="chip sealed" title="Sealed until Order VIII">Grain · ?</span>
-      <span class="chip sealed" title="Sealed until Order IX">Hoop tension · ?</span>
+      <span class="chip sealed">Width · ?</span>
+      <span class="chip sealed">Grain · ?</span>
+      <span class="chip sealed">Hoop tension · ?</span>
     </div>
     <p id="readout" role="status">The former waits. Fit the front stave.</p>
   </section>
@@ -63,9 +63,9 @@
     <button id="play-btn" class="iron-btn big"><span>Take up the tools</span></button>
     <div id="order-cards"></div>
     <div id="menu-chips">
-      <span class="chip sealed">Width · Order VII</span>
-      <span class="chip sealed">Grain · Order VIII</span>
-      <span class="chip sealed">Hoop tension · Order IX</span>
+      <span class="chip bound">Width binds · VII</span>
+      <span class="chip bound">Grain binds · VIII</span>
+      <span class="chip bound">Hoop tension binds · IX</span>
     </div>
     <div class="board-foot">
       <button id="how-btn" class="ghost-btn">How to cooper</button>
@@ -90,9 +90,13 @@
     <strong>Enter</strong> hoops, <strong>Q/E</strong> turn the former,
     <strong>R</strong> starts again free, <strong>P</strong> pauses,
     <strong>M</strong> mutes. Every refusal is named and free.</p>
-    <p>Deeper orders bind more of the craft: <strong>width</strong> (VII),
-    <strong>grain</strong> (VIII) and <strong>hoop tension</strong> (IX) wait
-    sealed on the board. Width and grain are already chalked on every stave.</p>
+    <p>Deeper orders bind more of the craft, one rule at a time:
+    <strong>width</strong> (VII) — fitted widths must sum to the ring, 12;
+    <strong>grain</strong> (VIII) — neighbours must run opposite ways or
+    the barrel leaks; <strong>hoop tension</strong> (IX) — the hoop
+    squeezes the seam slots, so fit them one bow proud of the card.
+    From X all three bind together. The chips on the order card chalk
+    the live sums as you fit.</p>
     <button class="iron-btn close-btn" data-close="how"><span>Back to the yard</span></button>
   </section>
 </div>
@@ -136,6 +140,6 @@
   </section>
 </div>
 
-<script type="module" src="game.js?v=0.3.0"></script>
+<script type="module" src="game.js?v=0.4.0"></script>
 </body>
 </html>

@@ -1,10 +1,11 @@
-// The Cooper's Yard v0.3.0 — 3D barrel-making puzzle (Three.js
+// The Cooper's Yard v0.4.0 — 3D barrel-making puzzle (Three.js
 // 0.160.0 via jsdelivr importmap). The sim lives in physics.js;
 // this file is scene, UI, sound and input only.
 import * as THREE from 'three';
 import {
   VERSION, LEVELS, levelByN, createState, applyAction, hoopCheck,
-} from './physics.js?v=0.3.0';
+  effectiveBow,
+} from './physics.js?v=0.4.0';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -599,19 +600,19 @@ function syncScene() {
       staveGroup.add(mesh);
       if (!inMenu) clickTargets.push(mesh);
     } else if (!inMenu) {
-      const ghost = new THREE.Mesh(staveGeometry(level.target[i], 2), MAT.ghost);
+      const ghost = new THREE.Mesh(staveGeometry(neededBow(level, i), 2), MAT.ghost);
       ghost.position.y = BARREL.h / 2;
       ghost.rotation.y = SLOT_ANGLES[i];
       ghost.userData.slot = i;
       staveGroup.add(ghost);
       const edges = new THREE.LineSegments(
-        new THREE.EdgesGeometry(staveGeometry(level.target[i], 2), 24), MAT.ghostEdge);
+        new THREE.EdgesGeometry(staveGeometry(neededBow(level, i), 2), 24), MAT.ghostEdge);
       edges.position.copy(ghost.position);
       edges.rotation.copy(ghost.rotation);
       staveGroup.add(edges);
       clickTargets.push(ghost);
     }
-    const matched = !inMenu && sim.slots[i] && sim.slots[i].bow === level.target[i];
+    const matched = !inMenu && sim.slots[i] && effectiveBow(sim, i, level.rules) === level.target[i];
     markers[i].material.color.set(inMenu ? 0xffffff : matched ? 0xffd98a : 0xffffff);
     markers[i].visible = !inMenu;
   }
@@ -654,11 +655,52 @@ const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'
 const pips = (bow) => '●'.repeat(bow) + '○'.repeat(3 - bow);
 const WIDTH_WORDS = ['', 'narrow', 'standard', 'wide'];
 
+// Fitted bow a slot needs: card bow, plus one proud at the seam
+// under hoop tension.
+function neededBow(level, i) {
+  return level.target[i] +
+    (level.rules && level.rules.hoopTension && (i === 0 || i === 5) ? 1 : 0);
+}
+const RULE_DEFS = [
+  { key: 'width', label: 'Width', teach: 7, roman: 'VII' },
+  { key: 'grain', label: 'Grain', teach: 8, roman: 'VIII' },
+  { key: 'hoopTension', label: 'Hoop tension', teach: 9, roman: 'IX' },
+];
+function syncRuleChips(level) {
+  const verdict = hoopCheck(sim);
+  const filled = sim.slots.filter(Boolean).length;
+  const chips = RULE_DEFS.map((def) => {
+    const active = !!(level.rules && level.rules[def.key]);
+    if (!active) {
+      return level.n < def.teach
+        ? `<span class="chip sealed" title="Sealed until Order ${def.roman}">${def.label} · ?</span>`
+        : `<span class="chip rests" title="Not binding on this order">${def.label} · rests</span>`;
+    }
+    let text, cls = 'chip bound';
+    if (def.key === 'width') {
+      text = `Width ${verdict.widthSum}/${level.rules.width}`;
+      if (filled === 6) cls += verdict.widthOk ? ' ok' : ' warn';
+    } else if (def.key === 'grain') {
+      text = verdict.grainLeaks.length
+        ? `Grain leaks ×${verdict.grainLeaks.length}` : 'Grain alternates';
+      cls += verdict.grainLeaks.length ? ' warn' : (filled === 6 ? ' ok' : '');
+    } else {
+      const proud = [0, 5].filter((i) => sim.slots[i] &&
+        effectiveBow(sim, i, level.rules) === level.target[i]).length;
+      text = `Seam proud ${proud}/2`;
+      if (filled === 6) cls += proud === 2 ? ' ok' : ' warn';
+    }
+    return `<span class="${cls}">${text}</span>`;
+  });
+  $('rule-chips').innerHTML = chips.join('');
+}
+
 function syncHud() {
   const level = levelByN(sim.level);
   $('order-name').textContent = level.name;
   $('order-sub').textContent = `${level.yard} · Order ${ROMAN[level.n - 1]} · par ${level.par}`;
   $('hint').textContent = level.hint;
+  syncRuleChips(level);
   $('moves-count').textContent = String(sim.moves);
   $('moves-count').style.color =
     sim.moves > level.par + 3 ? '#e07b39' : sim.moves > level.par ? '#e8c98a' : '';
@@ -669,7 +711,7 @@ function syncHud() {
     const chip = document.createElement('div');
     const fitted = sim.slots[i];
     chip.className = 'slot-chip' +
-      (fitted && fitted.bow === level.target[i] ? ' matched' : '') +
+      (fitted && effectiveBow(sim, i, level.rules) === level.target[i] ? ' matched' : '') +
       (i === selected ? ' selected' : '');
     const a = SLOT_ANGLES[i];
     chip.style.left = `${50 + 37 * Math.sin(a)}%`;
@@ -677,7 +719,8 @@ function syncHud() {
     chip.innerHTML =
       `<span class="slot-no">SLOT ${i + 1}</span>` +
       `<span class="pips target-pips" title="card bow">${pips(level.target[i])}</span>` +
-      `<span class="pips fitted-pips" title="fitted bow">${fitted ? pips(fitted.bow) : '— — —'}</span>`;
+      `<span class="pips fitted-pips" title="fitted bow">${fitted ? pips(fitted.bow) : '— — —'}</span>` +
+      `<span class="slot-meta">${fitted ? `w${fitted.width} ${fitted.grain === 'L' ? '↙' : '↘'}` : (level.rules && level.rules.hoopTension && (i === 0 || i === 5) ? 'seam' : '·')}</span>`;
     diagram.appendChild(chip);
   }
   const front = $('front-stave');
@@ -688,11 +731,12 @@ function syncHud() {
       (sim.front.steamed ? ' <span class="steamed-tag">(steamed)</span>' : '');
     const next = [];
     for (let k = 1; k <= 3 && sim.queueIdx + k < level.queue.length; k++) {
-      next.push(pips(level.queue[sim.queueIdx + k].bow));
+      const q = level.queue[sim.queueIdx + k];
+      next.push(`${pips(q.bow)} w${q.width}${q.grain === 'L' ? '↙' : '↘'}`);
     }
     const remaining = level.queue.length - sim.queueIdx - 1;
     $('next-staves').textContent = next.length
-      ? `Next on the rack: ${next.join('  ')}${remaining > 3 ? `  (+${remaining - 3} more)` : ''}`
+      ? `Next on the rack: ${next.join(' · ')}${remaining > 3 ? `  (+${remaining - 3} more)` : ''}`
       : 'The rack behind it is bare.';
   } else {
     front.textContent = 'The rack is bare.';
@@ -772,10 +816,12 @@ function doAction(action) {
     flyStave(ev.stave, from, to, 0.34);
     sfx.place();
     if (!settings.reduceShake) trauma = Math.min(1, trauma + 0.18);
-    const matched = ev.stave.bow === level.target[ev.slot];
+    const matched = effectiveBow(sim, ev.slot, level.rules) === level.target[ev.slot];
+    const seamNote = level.rules && level.rules.hoopTension &&
+      (ev.slot === 0 || ev.slot === 5) ? ' (seam: fitted proud)' : '';
     setReadout(matched
-      ? `Slot ${ev.slot + 1} sits true to the card.`
-      : `Slot ${ev.slot + 1} is fitted — bow ${ev.stave.bow} against the card's ${level.target[ev.slot]}.`);
+      ? `Slot ${ev.slot + 1} sits true to the card${seamNote}.`
+      : `Slot ${ev.slot + 1} is fitted — bow ${ev.stave.bow}, the slot wants ${neededBow(level, ev.slot)}${seamNote}.`);
     setTimeout(() => burst(slotWorldPos(ev.slot, BARREL.baseY + 0.3), 14, 1.4, 0.7), 300);
   } else if (ev.type === 'discard') {
     const from = rackStaveTransform(0);
@@ -1112,6 +1158,9 @@ window.__cooper = {
     target: [...levelByN(sim.level).target],
     front: sim.front ? sim.front.bow : 0,
     hoopable: hoopCheck(sim).ok,
+    rules: levelByN(sim.level).rules || {},
+    widthSum: hoopCheck(sim).widthSum,
+    grainLeaks: hoopCheck(sim).grainLeaks.length,
     finishedBarrels: finishedCount,
     readout: $('readout').textContent,
   }),

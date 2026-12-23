@@ -1,4 +1,4 @@
-/* The Cooper's Yard v0.3.0 — chalk board, oak and iron UI kit.
+/* The Cooper's Yard v0.4.0 — chalk board, oak and iron UI kit.
    Custom-authored for the yard: slate-green chalk boards with
    chalk type, oak tool buttons, iron hoop button, wax-seal rank
    stamp. No framework defaults. */
@@ -57,6 +57,7 @@ body { font-family: var(--serif); color: var(--chalk); }
 .slot-chip .fitted-pips { color: var(--ember); }
 .slot-chip.matched { border-color: var(--brass); box-shadow: 0 0 0 1px var(--brass), 0 0 12px rgba(217,168,78,0.35); }
 .slot-chip.matched .fitted-pips { color: var(--brass); }
+.slot-chip .slot-meta { display: block; font-size: 11px; color: var(--chalk-dim); line-height: 1.2; }
 .slot-chip.selected { outline: 2px solid var(--chalk); outline-offset: 1px; }
 
 #rule-chips, #menu-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
@@ -224,3 +225,8 @@ button:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
   #rack-card { display: none; }
   #order-card { transform: scale(0.86); transform-origin: top left; }
 }
+
+.chip.bound { border-style: solid; border-color: var(--brass); color: var(--chalk); font-style: normal; }
+.chip.bound.ok { background: rgba(217,168,78,0.22); }
+.chip.bound.warn { border-color: var(--ember); color: #f0b183; background: rgba(224,123,57,0.16); }
+.chip.rests { opacity: 0.55; }
