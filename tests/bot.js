@@ -1,4 +1,4 @@
-// The Cooper's Yard v0.2.0 — bot harness: BFS solver certifies
+// The Cooper's Yard v0.3.0 — bot harness: BFS solver certifies
 // par for every order, the solver path replays through the real
 // sim, seeded random bots and one-strategy bots must fail, and
 // the sealed depth rules (width / grain / hoop tension) are

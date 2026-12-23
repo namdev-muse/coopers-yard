@@ -1,4 +1,4 @@
-// The Cooper's Yard v0.2.0 — capture the evidence set.
+// The Cooper's Yard v0.3.0 — capture the evidence set.
 // The render check already refreshes the same captures; this entry
 // exists so a milestone can re-shoot without the assertions.
 import { execFileSync } from 'node:child_process';

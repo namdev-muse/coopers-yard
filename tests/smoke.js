@@ -1,4 +1,4 @@
-// The Cooper's Yard v0.2.0 — smoke tests for the pure sim:
+// The Cooper's Yard v0.3.0 — smoke tests for the pure sim:
 // actions, named free denials, steam-once, pull, hoop verdicts,
 // ranks, budget/rack losses, immutability.
 import {
@@ -12,10 +12,11 @@ function check(name, cond, extra) {
   else { failed++; console.error('  FAIL ' + name + (extra !== undefined ? ' — ' + extra : '')); }
 }
 
-check('version 0.2.0', VERSION === '0.2.0', VERSION);
-check('six orders at M2', LEVELS.length === 6);
-check('pars sawtooth 8/10/13/11/14/16',
-  JSON.stringify(LEVELS.map((l) => l.par)) === '[8,10,13,11,14,16]');
+check('version 0.3.0', VERSION === '0.3.0', VERSION);
+check('twelve orders at M3', LEVELS.length === 12);
+check('pars sawtooth 8/10/13/11/14/16/14/16/15/17/18/18',
+  JSON.stringify(LEVELS.map((l) => l.par)) ===
+    '[8,10,13,11,14,16,14,16,15,17,18,18]');
 for (const level of LEVELS) {
   check(`order ${level.n} target six slots bow 1-3`,
     level.target.length === 6 && level.target.every((b) => b >= 1 && b <= 3));

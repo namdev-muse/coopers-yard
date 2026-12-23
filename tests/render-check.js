@@ -1,6 +1,7 @@
-// The Cooper's Yard v0.2.0 — headless render check: menu over the
-// live yard, keyboard playthrough of order I at par, named
-// denials, order III mid-play, settings wiring, size sweep
+// The Cooper's Yard v0.3.0 — headless render check: menu over the
+// live yard (twelve order cards, no scroll at any size), keyboard
+// playthrough of order I at par, named denials, order III mid-play,
+// order XII solver line, settings wiring, size sweep
 // (1280x720 / 2560x1080 / 1080x2340) with screenshots for the eye.
 import path from 'node:path';
 import fs from 'node:fs';
@@ -22,10 +23,23 @@ const state = () => page.evaluate(() => window.__cooper.state());
 try {
   await game.goto('?unlock=1');
   let s = await state();
-  check('hook reports version 0.2.0', s.version === '0.2.0', s.version);
+  check('hook reports version 0.3.0', s.version === '0.3.0', s.version);
   check('menu first', s.screen === 'menu', s.screen);
   check('menu title visible', await page.locator('.title').isVisible());
-  check('six order cards', await page.locator('.order-card').count() === 6);
+  check('twelve order cards', await page.locator('.order-card').count() === 12);
+  const boardFit = await page.evaluate(() => {
+    const board = document.querySelector('#menu .board');
+    const cards = [...document.querySelectorAll('.order-card')];
+    return {
+      scrolls: board.scrollHeight > board.clientHeight + 1,
+      cardsOut: cards.filter((c) => {
+        const r = c.getBoundingClientRect();
+        return r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > innerHeight;
+      }).length,
+    };
+  });
+  check('menu board fits twelve cards no-scroll at 1280x720',
+    !boardFit.scrolls && boardFit.cardsOut === 0, JSON.stringify(boardFit));
   check('sealed rule chips on menu', await page.locator('#menu-chips .chip.sealed').count() === 3);
   await page.waitForTimeout(700);
   await shotCheck(game, path.join(SHOTS, 'menu-1280x720.png'));
@@ -112,33 +126,33 @@ try {
   await page.waitForTimeout(250);
   check('resume hides pause', !(await page.locator('#pause').isVisible()));
 
-  // Order VI (hardest new order) full solver line via the hook:
-  // steam/place/discard planning to par 16, rank S, dusk relight.
-  await game.goto('?level=6&unlock=1');
+  // Order XII (the crown: every kept stave takes the steam) full
+  // solver line via the hook to par 18, rank S, first-light relight.
+  await game.goto('?level=12&unlock=1');
   await page.waitForTimeout(500);
   s = await state();
-  check('order VI starts, par 16', s.level === 6 && s.par === 16, JSON.stringify(s));
-  await shotCheck(game, path.join(SHOTS, 'order6-1280x720.png'));
-  const line6 = [
-    { type: 'steam' }, { type: 'place', slot: 1 },
+  check('order XII starts, par 18', s.level === 12 && s.par === 18, JSON.stringify(s));
+  await shotCheck(game, path.join(SHOTS, 'order12-1280x720.png'));
+  const line12 = [
+    { type: 'steam' }, { type: 'place', slot: 0 },
     { type: 'discard' }, { type: 'discard' },
     { type: 'steam' }, { type: 'place', slot: 2 },
-    { type: 'discard' }, { type: 'discard' },
-    { type: 'steam' }, { type: 'place', slot: 4 },
-    { type: 'place', slot: 0 },
+    { type: 'discard' }, { type: 'discard' }, { type: 'discard' },
     { type: 'steam' }, { type: 'place', slot: 3 },
+    { type: 'steam' }, { type: 'place', slot: 4 },
+    { type: 'steam' }, { type: 'place', slot: 1 },
     { type: 'steam' }, { type: 'place', slot: 5 },
     { type: 'hoop' },
   ];
-  for (const a of line6) {
+  for (const a of line12) {
     await page.evaluate((action) => window.__cooper.act(action), a);
     await page.waitForTimeout(300);
   }
   await page.waitForFunction(() => window.__cooper.state().screen === 'win', null, { timeout: 15000 });
   s = await state();
-  check('order VI hooped at par 16, rank S',
-    s.moves === 16 && s.rank === 'S', JSON.stringify(s));
-  await shotCheck(game, path.join(SHOTS, 'order6-win-1280x720.png'));
+  check('order XII hooped at par 18, rank S',
+    s.moves === 18 && s.rank === 'S', JSON.stringify(s));
+  await shotCheck(game, path.join(SHOTS, 'order12-win-1280x720.png'));
 
   check('no console errors (1280x720)', game.errors.length === 0, game.errors.join(' | '));
 } finally {
@@ -158,6 +172,11 @@ for (const [w, h] of [[2560, 1080], [1080, 2340]]) {
     }));
     check(`menu no page overflow ${w}x${h}`,
       overflow.sw <= overflow.iw + 1 && overflow.sh <= overflow.ih + 1, JSON.stringify(overflow));
+    const fit = await g.page.evaluate(() => {
+      const board = document.querySelector('#menu .board');
+      return board.scrollHeight <= board.clientHeight + 1;
+    });
+    check(`menu board no-scroll ${w}x${h}`, fit);
     await g.page.evaluate(() => window.__cooper.start(3));
     await g.page.waitForTimeout(600);
     await shotCheck(g, path.join(SHOTS, `order3-${w}x${h}.png`));
