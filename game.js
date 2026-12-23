@@ -1,10 +1,10 @@
-// The Cooper's Yard v0.1.0 — 3D barrel-making puzzle (Three.js
+// The Cooper's Yard v0.2.0 — 3D barrel-making puzzle (Three.js
 // 0.160.0 via jsdelivr importmap). The sim lives in physics.js;
 // this file is scene, UI, sound and input only.
 import * as THREE from 'three';
 import {
   VERSION, LEVELS, levelByN, createState, applyAction, hoopCheck,
-} from './physics.js?v=0.1.0';
+} from './physics.js?v=0.2.0';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -334,13 +334,34 @@ function finishedBarrel(x, z, ry, scale = 1) {
   g.position.set(x, (BARREL.h / 2) * scale, z);
   g.rotation.y = ry;
   g.scale.setScalar(scale);
-  scene.add(g);
   return g;
 }
-finishedBarrel(-4.7, -3.1, 0.4);
-finishedBarrel(-3.5, -3.5, 1.2, 0.86);
-finishedBarrel(6.3, -3.2, 0.9);
-finishedBarrel(5.5, -2.2, 0.2, 0.78);
+// The finished stack grows with the orders on the board: two
+// barrels stand in the yard from the start, and every ranked
+// order adds one more (progression visible in the world).
+const finishedGroup = new THREE.Group();
+scene.add(finishedGroup);
+const FINISHED_SPOTS = [
+  [-4.7, -3.1, 0.4, 1], [-3.5, -3.5, 1.2, 0.86],
+  [6.3, -3.2, 0.9, 1], [5.5, -2.2, 0.2, 0.78],
+  [-5.9, -2.5, 0.9, 0.82], [-4.1, -2.3, 0.1, 0.74],
+  [7.2, -2.3, 0.5, 0.84], [-3.0, -4.0, 0.7, 0.92],
+  [-6.6, -3.6, 0.2, 0.95], [7.6, -3.6, 1.1, 0.9],
+  [-5.2, -4.1, 0.6, 0.8], [6.7, -4.2, 0.3, 0.8],
+];
+let finishedCount = 0;
+function rebuildFinishedStack() {
+  while (finishedGroup.children.length) {
+    finishedGroup.remove(finishedGroup.children[0]);
+  }
+  const ranked = Object.keys(save.ranks).length;
+  finishedCount = Math.min(FINISHED_SPOTS.length, 2 + ranked);
+  for (let i = 0; i < finishedCount; i++) {
+    const [x, z, ry, scale] = FINISHED_SPOTS[i];
+    finishedGroup.add(finishedBarrel(x, z, ry, scale));
+  }
+}
+rebuildFinishedStack();
 
 // Steam box with chimney (right, behind the rack).
 const STEAM_BOX = new THREE.Vector3(5.6, 0, -2.6);
@@ -696,6 +717,13 @@ function applyLevelPalette(level) {
   scene.fog.color.set(level.fog);
   sun.color.set(level.sun);
   MAT.ground.color.set(level.ground).lerp(new THREE.Color(0xffffff), 0.55);
+  // The yard relights as the orders run into dusk: the sun sinks
+  // west and low, the lantern and steam-box fire take over.
+  if (level.sunAt) sun.position.set(level.sunAt[0], level.sunAt[1], 6);
+  sun.intensity = 2.9 - (level.n - 1) * 0.22;
+  hemi.intensity = 1.15 - (level.n - 1) * 0.07;
+  lantern.intensity = level.lamp || 12;
+  fireLight.intensity = 3.5 + (level.n - 1) * 0.7;
 }
 
 // ---------- actions ----------
@@ -779,6 +807,7 @@ function doAction(action) {
     if (!prevRank || rankOrder[sim.rank] > rankOrder[prevRank]) save.ranks[level.n] = sim.rank;
     save.unlocked = Math.max(save.unlocked, Math.min(LEVELS.length, level.n + 1));
     persist();
+    rebuildFinishedStack();
     setTimeout(() => {
       sfx.win();
       screen = 'win';
@@ -1077,6 +1106,7 @@ window.__cooper = {
     target: [...levelByN(sim.level).target],
     front: sim.front ? sim.front.bow : 0,
     hoopable: hoopCheck(sim).ok,
+    finishedBarrels: finishedCount,
     readout: $('readout').textContent,
   }),
   act: (action) => doAction(action),

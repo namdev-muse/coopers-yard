@@ -1,4 +1,4 @@
-/* The Cooper's Yard v0.1.0 — chalk board, oak and iron UI kit.
+/* The Cooper's Yard v0.2.0 — chalk board, oak and iron UI kit.
    Custom-authored for the yard: slate-green chalk boards with
    chalk type, oak tool buttons, iron hoop button, wax-seal rank
    stamp. No framework defaults. */
@@ -45,9 +45,9 @@ body { font-family: var(--serif); color: var(--chalk); }
 #readout { font-size: 14.5px; line-height: 1.35; color: var(--brass); min-height: 2.6em; margin-top: 8px;
   border-top: 1px dashed rgba(243,234,214,0.35); padding-top: 8px; }
 
-#ring-diagram { position: relative; height: 140px; margin: 2px auto 0; width: 248px; }
+#ring-diagram { position: relative; height: 148px; margin: 2px auto 0; width: 264px; }
 .slot-chip {
-  position: absolute; width: 52px; transform: translate(-50%, -50%);
+  position: absolute; width: 48px; transform: translate(-50%, -50%);
   text-align: center; background: rgba(0,0,0,0.28);
   border: 1.5px solid rgba(243,234,214,0.45); border-radius: 6px; padding: 3px 0 4px;
 }
@@ -136,7 +136,7 @@ button:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
   background: var(--board);
   border: 4px solid var(--board-edge); border-radius: 8px;
   box-shadow: 0 24px 70px rgba(8,4,1,0.65), inset 0 0 60px rgba(0,0,0,0.4);
-  padding: 30px 40px 26px; text-align: center;
+  padding: 24px 40px 20px; text-align: center;
   animation: board-in 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
 }
 .board.small { width: 520px; }
@@ -150,7 +150,7 @@ button:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
 }
 .diamond { width: 11px; height: 11px; background: var(--brass); transform: rotate(45deg); flex: none; }
 .title {
-  font-size: 58px; line-height: 1.02; letter-spacing: 0.015em; color: var(--chalk);
+  font-size: 52px; line-height: 1.02; letter-spacing: 0.015em; color: var(--chalk);
   text-shadow: 0 2px 0 rgba(0,0,0,0.55), 0 0 26px rgba(224,123,57,0.25);
 }
 .tagline { font-size: 18px; font-style: italic; color: var(--chalk-dim); line-height: 1.45; margin-top: 12px; }
@@ -158,19 +158,19 @@ button:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
 .board p { font-size: 16.5px; line-height: 1.5; color: var(--chalk); margin: 10px 0; text-align: left; }
 .board.small p { text-align: center; }
 .board p strong { color: var(--brass); }
-#order-cards { display: flex; gap: 12px; justify-content: center; margin: 16px 0 4px; flex-wrap: wrap; }
+#order-cards { display: flex; gap: 10px; justify-content: center; margin: 12px 0 2px; flex-wrap: wrap; }
 .order-card {
-  width: 156px; padding: 12px 10px 10px; text-align: center; color: var(--chalk);
+  width: 156px; padding: 9px 10px 8px; text-align: center; color: var(--chalk);
   background: rgba(0,0,0,0.3); border: 2px solid rgba(243,234,214,0.45); border-radius: 6px;
   transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
 }
 .order-card:hover:not(:disabled) { transform: translateY(-3px); border-color: var(--brass); background: rgba(0,0,0,0.42); }
 .order-card:disabled { opacity: 0.45; cursor: default; }
 .order-card .oc-no { font-size: 12px; letter-spacing: 0.22em; color: var(--chalk-dim); text-transform: uppercase; }
-.order-card .oc-name { display: block; font-size: 19px; margin: 4px 0 2px; }
+.order-card .oc-name { display: block; font-size: 17.5px; margin: 3px 0 1px; }
 .order-card .oc-meta { display: block; font-size: 13px; font-style: italic; color: var(--chalk-dim); }
 .order-card .oc-rank {
-  display: inline-block; margin-top: 7px; width: 30px; height: 30px; line-height: 30px;
+  display: inline-block; margin-top: 5px; width: 27px; height: 27px; line-height: 27px;
   border-radius: 50%; font-weight: bold; font-size: 16px; color: #f7e3c2;
   background: radial-gradient(circle at 35% 30%, #b5492f, #7e2f1c 72%);
   box-shadow: inset 0 0 0 2px rgba(247,227,194,0.35), 0 3px 8px rgba(0,0,0,0.5);

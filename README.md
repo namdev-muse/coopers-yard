@@ -30,17 +30,25 @@ free, **Q/E** turn the former, **P** pauses, **M** mutes.
 
 ![Order III, The Master's Tun, mid-build](docs/screenshots/order3-1280x720.png)
 
-## Orders (v0.1.0)
+![Order VI, The Cooper's Proof, under the first stars](docs/screenshots/order6-1280x720.png)
+
+## Orders (v0.2.0)
 
 | Order | Name | Par | Budget | Teaches |
 |---|---|---|---|---|
 | I | The Rain Barrel | 8 | 13 | fit / discard |
 | II | The Ale Cask | 10 | 15 | steam |
 | III | The Master's Tun | 13 | 19 | pull / plan the queue |
+| IV | The Perry Cask | 11 | 16 | steam now or wait |
+| V | The Brandy Pipe | 14 | 19 | steam-heavy rack, spend discards |
+| VI | The Cooper's Proof | 16 | 21 | plan the whole rack |
 
 Pars are certified by a BFS solver over the exact sim; seeded random
 bots clear 0.00% of orders, and one-strategy bots (always first empty
-slot, never steam, never discard) fail. More orders are on the board:
+slot, never steam, never discard) fail. Even a greedy bot that fits
+matches and steams when it helps cannot reach par on orders V–VI —
+the rack has to be planned. As the orders run, the yard relights
+into dusk and the finished-barrel stack grows with every rank. More orders are on the board:
 deeper work binds **width** (stave widths must sum to the ring),
 **grain** (same-grain neighbours leak) and **hoop tension** (the hoop
 squeezes the seam bows) — width and grain are already chalked on every

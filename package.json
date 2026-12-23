@@ -1,6 +1,6 @@
 {
   "name": "coopers-yard",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "The Cooper's Yard — a 3D barrel-making puzzle. Fit oak staves to the order card, steam the bow, mind the rack, then drive the hoop.",
   "type": "module",
   "private": true,

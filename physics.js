@@ -1,7 +1,7 @@
-// The Cooper's Yard v0.1.0 — pure deterministic sim.
+// The Cooper's Yard v0.2.0 — pure deterministic sim.
 // No DOM, no randomness: stave fitting, steam, hoop verdicts and
 // ranks live here; the browser only animates them.
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 
 // A barrel former has six stave slots in a ring. The order card
 // shows the target bow (belly curvature 1-3) for each slot.
@@ -39,6 +39,7 @@ export const LEVELS = [
     par: 8, budget: 13,
     hint: 'Click a slot (or ←/→ + Space) to fit the front stave. X discards a stave that fits nowhere.',
     sky: [0x3d5a73, 0xf2b879], fog: 0xd9a877, sun: 0xffc98a, ground: 0x8a6b4a,
+    sunAt: [9, 10], lamp: 12,
   },
   {
     n: 2, name: 'The Ale Cask', yard: 'By the Steam Box',
@@ -50,6 +51,7 @@ export const LEVELS = [
     par: 10, budget: 15,
     hint: 'Steam (S) swells the front stave one bow, once only. Some bows only arrive by steam.',
     sky: [0x46586e, 0xf7c489], fog: 0xe0ae7c, sun: 0xffd09a, ground: 0x90704c,
+    sunAt: [8.5, 9], lamp: 13,
   },
   {
     n: 3, name: "The Master's Tun", yard: 'Under the Shed Roof',
@@ -62,6 +64,45 @@ export const LEVELS = [
     par: 13, budget: 19,
     hint: 'A wrong stave can be pulled out again (click it, or ⌫) — but the rack is short. Plan the queue.',
     sky: [0x37475e, 0xeaa06a], fog: 0xc98f66, sun: 0xffbe78, ground: 0x7d6042,
+    sunAt: [8, 8], lamp: 14,
+  },
+  {
+    n: 4, name: 'The Perry Cask', yard: 'By the Lantern Post',
+    target: [3, 3, 2, 2, 1, 3],
+    queue: [
+      S(2, 2, 'L'), S(2, 1, 'R'), S(2, 3, 'L'), S(1, 2, 'R'),
+      S(1, 1, 'L'), S(2, 2, 'R'), S(2, 3, 'R'),
+    ],
+    par: 11, budget: 16,
+    hint: 'Steam or wait? A steamed stave cannot be steamed again — count the threes still owed.',
+    sky: [0x3a4f68, 0xf0a868], fog: 0xd69a6b, sun: 0xffb877, ground: 0x84644a,
+    sunAt: [7, 7], lamp: 16,
+  },
+  {
+    n: 5, name: 'The Brandy Pipe', yard: 'In the Last Light',
+    target: [3, 3, 3, 3, 2, 1],
+    queue: [
+      S(1, 2, 'R'), S(2, 3, 'L'), S(1, 1, 'R'), S(1, 2, 'L'),
+      S(2, 2, 'R'), S(1, 3, 'L'), S(2, 1, 'R'), S(2, 2, 'L'),
+      S(1, 2, 'R'), S(2, 1, 'L'),
+    ],
+    par: 14, budget: 19,
+    hint: 'The rack runs thin and hot: nearly every stave wants the steam box. Spend discards like coin.',
+    sky: [0x2f4258, 0xe88a52], fog: 0xc4835c, sun: 0xffa05e, ground: 0x77573f,
+    sunAt: [5, 4.5], lamp: 22,
+  },
+  {
+    n: 6, name: "The Cooper's Proof", yard: 'Under the First Stars',
+    target: [1, 3, 3, 2, 3, 3],
+    queue: [
+      S(2, 2, 'L'), S(1, 1, 'R'), S(1, 3, 'L'), S(2, 2, 'R'),
+      S(1, 2, 'L'), S(1, 1, 'R'), S(2, 3, 'L'), S(1, 2, 'R'),
+      S(1, 1, 'L'), S(2, 2, 'R'), S(1, 3, 'L'), S(2, 1, 'R'),
+    ],
+    par: 16, budget: 21,
+    hint: 'The last-light order. Plan the whole rack before the first fit — greedy hands run dry.',
+    sky: [0x24344c, 0xd97a4e], fog: 0xa87458, sun: 0xff9450, ground: 0x6b4e38,
+    sunAt: [3, 3], lamp: 30,
   },
 ];
 
