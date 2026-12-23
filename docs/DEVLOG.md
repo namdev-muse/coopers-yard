@@ -1,5 +1,22 @@
 # The Cooper's Yard — devlog
 
+## v0.2.0 — M2: six orders, dusk relight (2026-12-24)
+
+- Orders IV–VI join the board: IV The Perry Cask (par 11, a rest beat
+  after III — steam now or wait), V The Brandy Pipe (par 14, a
+  steam-heavy rack where discards are coin), VI The Cooper's Proof
+  (par 16, plan the whole rack; greedy hands run dry). Sawtooth pars
+  8/10/13/11/14/16, all BFS-certified; seeded random bots clear
+  0.00%; first-empty / never-steam / never-discard bots fail; a
+  greedy fit-or-steam bot reaches par through IV but not V (15 vs
+  par 14) or VI (17 vs par 16).
+- The yard relights per order: the sun sinks west and low, the
+  lantern and steam-box fire take over, until VI is played under
+  the first stars. The finished-barrel stack grows with every
+  ranked order (two standing barrels, +1 per rank).
+- Slot mini-cards on the order card no longer overlap; the order
+  board fits six cards without scrolling at 720p.
+
 ## v0.1.0 — M1 core (2026-12-23, local build)
 
 First build of game #63, chained from The Glassblower's Breath finale.
