@@ -30,9 +30,9 @@ free, **Q/E** turn the former, **P** pauses, **M** mutes.
 
 ![Order III, The Master's Tun, mid-build](docs/screenshots/order3-1280x720.png)
 
-![Order VI, The Cooper's Proof, under the first stars](docs/screenshots/order6-1280x720.png)
+![Order XII, The Cooper's Crown, at first light](docs/screenshots/order12-1280x720.png)
 
-## Orders (v0.2.0)
+## Orders (v0.3.0)
 
 | Order | Name | Par | Budget | Teaches |
 |---|---|---|---|---|
@@ -42,13 +42,20 @@ free, **Q/E** turn the former, **P** pauses, **M** mutes.
 | IV | The Perry Cask | 11 | 16 | steam now or wait |
 | V | The Brandy Pipe | 14 | 19 | steam-heavy rack, spend discards |
 | VI | The Cooper's Proof | 16 | 21 | plan the whole rack |
+| VII | The Harvest Vat | 14 | 19 | width chalked, soon to bind |
+| VIII | The Smuggler's Cask | 16 | 21 | grain chalked, soon to bind |
+| IX | The Night Watch | 15 | 20 | hoop tension foreshadowed |
+| X | The Admiral's Pipe | 17 | 22 | five threes, a rack of ones |
+| XI | The Guild's Commission | 18 | 23 | the low bows hide late |
+| XII | The Cooper's Crown | 18 | 23 | every kept stave takes the steam |
 
 Pars are certified by a BFS solver over the exact sim; seeded random
 bots clear 0.00% of orders, and one-strategy bots (always first empty
 slot, never steam, never discard) fail. Even a greedy bot that fits
-matches and steams when it helps cannot reach par on orders V–VI —
+matches and steams when it helps cannot reach par on orders V–XII —
 the rack has to be planned. As the orders run, the yard relights
-into dusk and the finished-barrel stack grows with every rank. More orders are on the board:
+through dusk and deep night to first light, and the
+finished-barrel stack grows with every rank. Deeper work is coming:
 deeper work binds **width** (stave widths must sum to the ring),
 **grain** (same-grain neighbours leak) and **hoop tension** (the hoop
 squeezes the seam bows) — width and grain are already chalked on every

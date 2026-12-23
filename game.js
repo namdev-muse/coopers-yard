@@ -1,10 +1,10 @@
-// The Cooper's Yard v0.2.0 — 3D barrel-making puzzle (Three.js
+// The Cooper's Yard v0.3.0 — 3D barrel-making puzzle (Three.js
 // 0.160.0 via jsdelivr importmap). The sim lives in physics.js;
 // this file is scene, UI, sound and input only.
 import * as THREE from 'three';
 import {
   VERSION, LEVELS, levelByN, createState, applyAction, hoopCheck,
-} from './physics.js?v=0.2.0';
+} from './physics.js?v=0.3.0';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -711,6 +711,8 @@ function showBanner(text, ms = 1600) {
 }
 function hideBanner() { $('banner').classList.add('hidden'); }
 
+let lampBase = 12;
+let fireBase = 3.5;
 function applyLevelPalette(level) {
   skyMat.uniforms.top.value.set(level.sky[0]);
   skyMat.uniforms.bottom.value.set(level.sky[1]);
@@ -720,10 +722,12 @@ function applyLevelPalette(level) {
   // The yard relights as the orders run into dusk: the sun sinks
   // west and low, the lantern and steam-box fire take over.
   if (level.sunAt) sun.position.set(level.sunAt[0], level.sunAt[1], 6);
-  sun.intensity = 2.9 - (level.n - 1) * 0.22;
-  hemi.intensity = 1.15 - (level.n - 1) * 0.07;
-  lantern.intensity = level.lamp || 12;
-  fireLight.intensity = 3.5 + (level.n - 1) * 0.7;
+  sun.intensity = level.sunI !== undefined ? level.sunI : 2.9 - (level.n - 1) * 0.22;
+  hemi.intensity = level.hemiI !== undefined ? level.hemiI : 1.15 - (level.n - 1) * 0.07;
+  lampBase = level.lamp || 12;
+  lantern.intensity = lampBase;
+  fireBase = 3.5 + Math.min(level.n - 1, 10) * 0.7;
+  fireLight.intensity = fireBase;
 }
 
 // ---------- actions ----------
@@ -1041,8 +1045,10 @@ function animate() {
   }
   wispGeo.attributes.position.needsUpdate = true;
   // Fire flicker (gentle; stilled by reduce-flashing).
-  fireLight.intensity = settings.reduceFlash ? 3.5 : 3.2 + Math.sin(elapsed * 11) * 0.5 + Math.sin(elapsed * 23) * 0.3;
-  lantern.intensity = 11 + Math.sin(elapsed * 7) * 0.8;
+  fireLight.intensity = settings.reduceFlash
+    ? fireBase
+    : fireBase * (0.92 + Math.sin(elapsed * 11) * 0.09 + Math.sin(elapsed * 23) * 0.05);
+  lantern.intensity = lampBase * (0.96 + Math.sin(elapsed * 7) * 0.04);
   // Bursts.
   for (let i = 0; i < BURSTS; i++) {
     if (burstLife[i] <= 0) { burstPos[i * 3 + 1] = -10; continue; }
