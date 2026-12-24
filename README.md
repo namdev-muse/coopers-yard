@@ -32,7 +32,7 @@ free, **Q/E** turn the former, **P** pauses, **M** mutes.
 
 ![Order XII, The Cooper's Crown, at first light](docs/screenshots/order12-1280x720.png)
 
-## Orders (v0.5.0)
+## Orders (v1.0.0)
 
 | Order | Name | Par | Budget | Teaches |
 |---|---|---|---|---|
@@ -80,6 +80,8 @@ finished-barrel stack grows with every rank.
   (headless Chromium: menu, keyboard playthrough, hoop motion
   sequence, fail state, fps/draw-call evidence, size sweep,
   screenshots).
+- v1.0.0 is the release build (PEAK scorecard 2.7, no category
+  below 2; final live Order XII playthrough at par, Rank S).
 - v0.5.0 is the presentation pass: chalk-guide ghost staves, a
   brick steam box with a living firebox, dressed shed (lit window,
   shelf jugs, hanging hoops, ladder, hills and tree line), bench

@@ -1,11 +1,11 @@
-// The Cooper's Yard v0.5.0 — 3D barrel-making puzzle (Three.js
+// The Cooper's Yard v1.0.0 — 3D barrel-making puzzle (Three.js
 // 0.160.0 via jsdelivr importmap). The sim lives in physics.js;
 // this file is scene, UI, sound and input only.
 import * as THREE from 'three';
 import {
   VERSION, LEVELS, levelByN, createState, applyAction, hoopCheck,
   effectiveBow,
-} from './physics.js?v=0.5.0';
+} from './physics.js?v=1.0.0';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
