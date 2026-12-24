@@ -1,5 +1,15 @@
 # The Cooper's Yard — devlog
 
+## v1.0.0 — M6: release (2026-12-24)
+
+- Release-only bump from the playtested v0.5.0 build: no gameplay,
+  feel or UI code changes. Twelve orders, width/grain/hoop-tension
+  depth systems, golden-hour-to-first-light yard, chalk order board.
+- PEAK visual scorecard 2.7 average, no category below 2
+  (hero/world/lighting/UI 3), scored on active-play captures.
+- Final live playthrough of Order XII at par 18, Rank S, FUN GO
+  before the v1.0.0 tag was published.
+
 ## v0.5.0 — M5: the yard at its best (2026-12-24)
 
 - Presentation max-out against the M3 baseline scorecard (1.9):
